@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>IA en tu trabajo, sin vueltas — Guía práctica</title>
+<style>
+  :root { --navy:#12233c; --coral:#e8603c; --mustard:#e2a63b; --cream:#fbf6ee; --ink:#1d1d1f; --muted:#5b6472; --line:#e4dccd; --soft:#f3ede1; }
+  * { box-sizing: border-box; }
+  @page { size: A4; margin: 20mm 18mm 18mm 18mm; }
+  @page cover { margin: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: var(--ink); line-height: 1.55; font-size: 10.6pt; margin: 0; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .cover { page: cover; height: 297mm; width: 210mm; padding: 26mm 22mm; background: var(--cream); position: relative; overflow: hidden; }
+  .cover .kicker { color: var(--coral); font-weight: 700; letter-spacing: .16em; text-transform: uppercase; font-size: 10pt; }
+  .cover h1 { font-family: Georgia, "Times New Roman", serif; font-size: 47pt; line-height: 1.05; color: var(--navy); margin: 6mm 0 4mm; letter-spacing: -0.5pt; max-width: 160mm; }
+  .cover .sub { font-size: 15pt; color: #33445c; max-width: 140mm; margin-bottom: 10mm; }
+  .cover .art { width: 100%; height: 118mm; border-radius: 8mm; overflow: hidden; box-shadow: 0 6mm 14mm rgba(18,35,60,.22); background: var(--soft); }
+  .cover .art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cover .foot { position: absolute; left: 22mm; right: 22mm; bottom: 16mm; display: flex; justify-content: space-between; font-size: 10pt; color: var(--muted); border-top: 0.6pt solid var(--line); padding-top: 4mm; }
+  h2 { font-family: Georgia, "Times New Roman", serif; color: var(--navy); font-size: 21pt; line-height: 1.15; margin: 0 0 4mm; }
+  h3 { color: var(--coral); font-size: 12.5pt; margin: 7mm 0 2mm; text-transform: uppercase; letter-spacing: .08em; }
+  p { margin: 0 0 3.2mm; }
+  .lead { font-size: 12.2pt; color: #33445c; line-height: 1.5; }
+  .small { font-size: 9.3pt; color: var(--muted); }
+  ul, ol { margin: 0 0 3.5mm; padding-left: 5.5mm; }
+  li { margin-bottom: 1.6mm; }
+  .toc { list-style: none; padding: 0; margin: 5mm 0 0; counter-reset: toc; }
+  .toc li { counter-increment: toc; padding: 2.4mm 0; border-bottom: 0.6pt solid var(--line); font-size: 11.5pt; }
+  .toc li::before { content: counter(toc, decimal-leading-zero); color: var(--coral); font-weight: 700; margin-right: 4mm; font-size: 10pt; }
+  .callout { background: var(--soft); border-left: 3.2pt solid var(--mustard); border-radius: 2mm; padding: 4mm 5mm; margin: 4mm 0; }
+  .callout.coral { border-left-color: var(--coral); }
+  .callout.navy { border-left-color: var(--navy); }
+  .callout p:last-child { margin-bottom: 0; }
+  .formula { display: flex; gap: 2.2mm; margin: 4mm 0 5mm; }
+  .formula .box { flex: 1; background: var(--navy); color: #fff; border-radius: 2.5mm; padding: 3mm 2mm; text-align: center; }
+  .formula .box b { display: block; font-size: 9.6pt; letter-spacing: .04em; margin-bottom: 1mm; }
+  .formula .box span { font-size: 8.6pt; opacity: .88; line-height: 1.35; display: block; }
+  .formula .box:nth-child(2n) { background: #1f3a5f; }
+  table { width: 100%; border-collapse: collapse; margin: 3mm 0 4mm; font-size: 9.6pt; }
+  th, td { border: 0.6pt solid var(--line); padding: 2.2mm 2.8mm; text-align: left; vertical-align: top; }
+  th { background: var(--soft); color: var(--navy); font-size: 9.2pt; text-transform: uppercase; letter-spacing: .05em; }
+  .prompt { border: 0.8pt solid var(--line); border-radius: 2.5mm; padding: 3.6mm 4.2mm 3.8mm; margin: 0 0 4.2mm; page-break-inside: avoid; background: #fff; }
+  .prompt .head { display: flex; align-items: baseline; gap: 2.6mm; margin-bottom: 1.2mm; }
+  .prompt .num { background: var(--coral); color: #fff; font-weight: 700; font-size: 8.6pt; padding: .6mm 2.2mm; border-radius: 10mm; white-space: nowrap; }
+  .prompt .title { font-weight: 700; color: var(--navy); font-size: 11.2pt; }
+  .prompt .when { color: var(--muted); font-size: 9.1pt; margin-bottom: 2.4mm; }
+  .prompt pre { font-family: Consolas, "Cascadia Mono", "Courier New", monospace; font-size: 8.5pt; line-height: 1.5; white-space: pre-wrap; background: var(--cream); border: 0.6pt solid var(--line); border-radius: 2mm; padding: 3mm 3.4mm; margin: 0; color: #202a36; }
+  .prompt .tip { margin-top: 2.2mm; font-size: 8.9pt; color: #3d4a5c; }
+  .prompt .tip b { color: var(--coral); }
+  .section-label { display: inline-block; background: var(--navy); color: #fff; font-size: 8.6pt; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; padding: 1.2mm 3mm; border-radius: 10mm; margin-bottom: 3mm; }
+  .two-col { display: flex; gap: 6mm; }
+  .two-col > div { flex: 1; }
+  .card { background: var(--cream); border: 0.6pt solid var(--line); border-radius: 2.5mm; padding: 4mm 4.6mm; margin-bottom: 3.2mm; }
+  .card b { color: var(--navy); }
+  .big-num { font-family: Georgia, serif; font-size: 26pt; color: var(--coral); line-height: 1; float: left; margin-right: 3.5mm; }
+  .ficha { border: 0.9pt dashed var(--navy); border-radius: 3mm; padding: 5mm 5.5mm; margin-top: 4mm; }
+  .ficha .row { border-bottom: 0.6pt solid var(--line); padding: 2.2mm 0 1.4mm; font-size: 9.8pt; color: var(--muted); }
+  .ficha .row b { color: var(--navy); }
+  .ficha .big { height: 38mm; }
+  .checklist li { list-style: none; margin-left: -5mm; }
+  .checklist li::before { content: "☐  "; color: var(--coral); font-weight: 700; }
+  .end { text-align: center; padding-top: 30mm; }
+  .end h2 { font-size: 26pt; }
+  .nowrap { white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<!-- PORTADA -->
+<section class="cover">
+  <div class="kicker">Guía práctica · Edición 2026</div>
+  <h1>IA en tu trabajo,<br>sin vueltas</h1>
+  <div class="sub">47 prompts listos para usar en tu puesto y ahorrar horas cada semana.</div>
+  <div class="art"><img src="portada.jpg" alt=""></div>
+  <div class="foot"><span>Para cualquier puesto y cualquier rubro</span><span>Guía práctica · 2026</span></div>
+</section>
+
+<!-- PRESENTACIÓN -->
+<section class="page">
+  <span class="section-label">Antes de empezar</span>
+  <h2>Qué es esta guía y cómo usarla</h2>
+  <p class="lead">Esta guía es un manual de trabajo. No explica cómo funciona la inteligencia artificial por dentro. Te da algo más útil: frases listas para pedirle a la IA lo que necesitás en tu trabajo diario, y un método simple para crear las tuyas.</p>
+  <p>Cada prompt de este libro es un texto que copiás, completás con tus datos y pegás en un asistente de IA (ChatGPT, Claude, Gemini, Copilot o el que uses en tu empresa). Los corchetes en MAYÚSCULAS indican lo que tenés que cambiar vos, por ejemplo <b>[TU PUESTO]</b> o <b>[NOMBRE DEL CLIENTE]</b>.</p>
+
+  <h3>Cómo está organizada</h3>
+  <ul class="toc">
+    <li>La fórmula del prompt que funciona</li>
+    <li>Los 5 errores que arruinan tus resultados</li>
+    <li>Cómo armar tu propia biblioteca de prompts</li>
+    <li>47 prompts listos para usar, por área de trabajo</li>
+    <li>Seguridad y privacidad: qué nunca conviene pegar</li>
+    <li>Plan de 7 días para incorporarlo a tu rutina</li>
+  </ul>
+
+  <h3>Para quién es</h3>
+  <p>Para personas que trabajan en relación de dependencia, emprendedores, freelancers, docentes, administrativos, vendedores, analistas, atención al cliente y jefes de equipo. No hace falta saber de tecnología. Hace falta saber qué tarea te gustaría terminar antes.</p>
+
+  <div class="callout coral">
+    <p><b>Una regla de oro:</b> la IA propone; vos decidís y revisás. Todo lo que entregues con tu nombre —un correo, un informe, una propuesta— sigue siendo tu responsabilidad. Revisá cifras, nombres, fechas y compromisos antes de enviar.</p>
+  </div>
+
+  <h3>Qué resultados esperar</h3>
+  <p>Los prompts están pensados para tareas concretas y repetidas: correos, reuniones, informes, planillas, presentaciones, atención al cliente, organización. En esas tareas, bien usados, suelen reducir el tiempo de trabajo de forma notable. El resultado depende de tu contexto: cuanto mejor completes los corchetes, mejor será la respuesta.</p>
+</section>
+
+<!-- CAPÍTULO 1 -->
+<section class="page">
+  <span class="section-label">Parte 1 · El método</span>
+  <h2>La fórmula del prompt que funciona</h2>
+  <p>Un prompt es la instrucción que le das a la IA. La mayoría de las respuestas malas no pasan porque la IA "no sepa". Pasan porque la instrucción fue corta, vaga o sin contexto. Estas seis piezas cambian el resultado:</p>
+
+  <div class="formula">
+    <div class="box"><b>ROL</b><span>Quién le pedís que sea</span></div>
+    <div class="box"><b>CONTEXTO</b><span>Qué necesita saber</span></div>
+    <div class="box"><b>TAREA</b><span>Qué tiene que hacer</span></div>
+    <div class="box"><b>FORMATO</b><span>Cómo querés la salida</span></div>
+    <div class="box"><b>LÍMITES</b><span>Qué evitar o respetar</span></div>
+    <div class="box"><b>EJEMPLO</b><span>Una muestra de tu estilo</span></div>
+  </div>
+
+  <div class="two-col">
+    <div>
+      <h3 style="margin-top:0">Cada pieza en detalle</h3>
+      <p><b>ROL.</b> "Actuá como analista de costos" orienta el vocabulario y el criterio. Sin rol, la IA responde como un asistente genérico.</p>
+      <p><b>CONTEXTO.</b> Tu puesto, la empresa, a quién le escribís, qué pasó antes. Mientras más relevante, mejor. Evitá datos confidenciales: alcanza con describir la situación.</p>
+      <p><b>TAREA.</b> Un verbo claro: redactar, resumir, analizar, comparar, ordenar, criticar, planificar. Una tarea por pedido.</p>
+      <p><b>FORMATO.</b> Pedí tabla, lista numerada, correo de 120 palabras, tres opciones, guion con tiempos. Si no lo pedís, la salida viene larga y desordenada.</p>
+      <p><b>LÍMITES.</b> Largo, tono, idioma, qué no mencionar, qué fuentes usar. "Sin jerga", "en tono cordial pero firme", "máximo cinco puntos".</p>
+      <p><b>EJEMPLO.</b> Pegá un texto tuyo que te guste como modelo. Es la forma más rápida de que la IA copie tu estilo.</p>
+    </div>
+    <div>
+      <h3 style="margin-top:0">Antes y después</h3>
+      <div class="card">
+        <b style="color:#b23b1c">Antes</b>
+        <p style="margin:1.5mm 0 0">"Escribime un mail a un cliente que se atrasó con el pago."</p>
+      </div>
+      <div class="card">
+        <b>Después</b>
+        <p style="margin:1.5mm 0 0">"Actuá como responsable de cuentas de una cooperativa eléctrica. Escribí un correo a un cliente pyme que debe dos facturas. Tono cordial pero firme. Máximo 130 palabras. Recordá el monto pendiente como [MONTO], ofrecé plan de pago en 3 cuotas y pedí confirmación de recepción. Asunto con dos opciones."</p>
+      </div>
+      <div class="callout">
+        <p>La segunda instrucción tarda lo mismo de escribir que la primera. La diferencia está en todo lo demás.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CAPÍTULO 2 -->
+<section class="page">
+  <span class="section-label">Parte 1 · El método</span>
+  <h2>Los 5 errores que arruinan tus resultados</h2>
+
+  <div class="card"><span class="big-num">1</span><b>Pedir sin contexto.</b> "Hacé un resumen" no dice de qué, para quién ni con qué extensión. La IA completa los huecos con supuestos. Casi siempre supone mal.</div>
+  <div class="card"><span class="big-num">2</span><b>No pedir formato.</b> Si no aclaras si querés un correo, una tabla o bullets, recibís un texto genérico. El formato es la mitad del valor del resultado.</div>
+  <div class="card"><span class="big-num">3</span><b>No dar ejemplos.</b> Un ejemplo tuyo de 10 líneas vale más que diez adjetivos: "profesional", "cercano", "comercial". Mostrá, no describas.</div>
+  <div class="card"><span class="big-num">4</span><b>Querer todo en un solo pedido.</b> Si necesitás un informe de 5 páginas, partilo en etapas: primero el índice, después cada sección, al final la revisión. Pedí las correcciones por separado.</div>
+  <div class="card"><span class="big-num">5</span><b>Enviar sin revisar.</b> La IA puede inventar fechas, cifras o normas, y puede escribir con seguridad algo que está mal para tu empresa o tu país. Revisá siempre antes de usar el resultado.</div>
+
+  <h3>Tres retoques que mejoran casi cualquier respuesta</h3>
+  <table>
+    <tr><th>Si querés…</th><th>Agregá al final</th></tr>
+    <tr><td>Opciones para elegir</td><td>"Mostrame tres versiones: una formal, una cordial y una directa."</td></tr>
+    <tr><td>Menos texto</td><td>"Reducilo a la mitad sin perder datos. Usá bullets."</td></tr>
+    <tr><td>Que te haga preguntas</td><td>"Antes de responder, preguntame lo que te falte saber. Máximo tres preguntas."</td></tr>
+    <tr><td>Más confianza</td><td>"Marcá con [DUDOSO] cualquier dato que no puedas verificar."</td></tr>
+  </table>
+
+  <div class="callout navy">
+    <p><b>Iterá sin culpa.</b> Una respuesta mediocre casi siempre es el borrador de una respuesta buena. Pedile "más corto", "más simple", "con otro enfoque", "revisá tu propia respuesta y corregí tres debilidades". Es parte del método, no un fallo.</p>
+  </div>
+</section>
+
+<!-- CAPÍTULO 3 -->
+<section class="page">
+  <span class="section-label">Parte 1 · El método</span>
+  <h2>Cómo armar tu biblioteca de prompts</h2>
+  <p>No necesitás memorizar nada. Necesitás guardar los prompts que te funcionaron. En una tarde podés preparar los cinco o seis que uses todos los días y no volver a escribirlos nunca.</p>
+
+  <h3>Los tres pasos</h3>
+  <p><b>1. Detectá la tarea que repetís.</b> Durante una semana anotá siempre que hagas una de estas cosas: redactar el mismo tipo de correo, resumir notas de reunión, pasar datos a una planilla, responder reclamos parecidos, armar el mismo informe semanal.</p>
+  <p><b>2. Convertila en ficha.</b> Usá la plantilla de la página siguiente. Copiá el prompt que corresponde, agregale tu contexto fijo (empresa, rubro, tono, formato) y guardá el resultado en un documento compartido o en notas del celular.</p>
+  <p><b>3. Probá, ajustá y guardá la versión final.</b> Anotá qué funcionó y qué no. La ficha que guardás es el prompt "bueno", no el que escribiste la primera vez.</p>
+
+  <h3>Plantilla de ficha de prompt</h3>
+  <div class="ficha">
+    <div class="row"><b>Nombre:</b> (ej. Correo de cobranza suave)</div>
+    <div class="row"><b>Cuándo lo uso:</b> </div>
+    <div class="row"><b>Herramienta:</b> (ChatGPT, Claude, Gemini, Copilot…)</div>
+    <div class="row big"><b>Prompt completo:</b></div>
+    <div class="row"><b>Correcciones que funcionaron:</b></div>
+    <div class="row"><b>Última actualización:</b></div>
+  </div>
+
+  <h3>Un consejo sobre las herramientas</h3>
+  <p>Si tu empresa tiene una herramienta oficial, usá esa: suele tener los datos y los controles correctos. Si aprobás que trabajes con datos de la empresa fuera de sus sistemas, tiene que ser con autorización de tu jefe o del área de sistemas. Ante la duda, describí la situación con datos ficticios o anonimizados: el resultado suele ser igual de útil.</p>
+
+  <div class="callout">
+    <p><b>Regla práctica:</b> un prompt bien guardado te ahorra minutos todos los días. Con cinco fichas ya cubrís la mayor parte del trabajo repetitivo de la semana.</p>
+  </div>
+</section>
+
+<!-- PARTE 2 · BIBLIOTECA -->
+<section class="page">
+  <span class="section-label">Parte 2 · Biblioteca de prompts</span>
+  <h2>Cómo leer los prompts</h2>
+  <p>Cada tarjeta trae un título, cuándo usarla y el texto listo para copiar. Los corchetes en MAYÚSCULAS son los espacios que completás vos. Todo el texto en letra de máquina es el prompt; lo que está debajo, con la etiqueta <b style="color:var(--coral)">Tip</b>, es un ajuste opcional que suele mejorar la respuesta.</p>
+  <div class="prompt">
+    <div class="head"><span class="num">Ejemplo</span><span class="title">Título de la tarea</span></div>
+    <div class="when">Cuándo usarlo: una línea con la situación típica.</div>
+    <pre>Actuá como [ROL]. Contexto: [TU SITUACIÓN EN 2 O 3 LÍNEAS].
+Tarea: [QUÉ QUERÉS QUE HAGA, UNA SOLA COSA].
+Formato: [TABLA / CORREO / LISTA / X PALABRAS].
+Límites: [TONO / IDIOMA / QUÉ EVITAR].</pre>
+    <div class="tip"><b>Tip:</b> un ajuste opcional que suele mejorar el resultado.</div>
+  </div>
+  <p>Los prompts están escritos en español rioplatense. Si trabajás con clientes de otros países, cambiá "vos" por "usted" o pedile a la IA que adapte el registro.</p>
+  <div class="callout coral">
+    <p>Los 47 prompts son un punto de partida. Adaptalos a tu empresa, tu producto y tu forma de hablar. Cuanto más específico sea el contexto que agregues, más útil será la respuesta.</p>
+  </div>
+</section>
+
+<!-- ÁREA A: CORREOS -->
+<section class="page">
+  <span class="section-label">Área 1</span>
+  <h2>Correos y mensajes</h2>
+
+  <div class="prompt"><div class="head"><span class="num">01</span><span class="title">El correo difícil</span></div>
+    <div class="when">Para decir "no", reclamar, poner un límite o pedir algo incómodo sin quedar mal.</div>
+    <pre>Actuá como [TU PUESTO] con buen manejo de comunicación escrita.
+Escribí un correo para [DESTINATARIO] sobre este tema: [SITUACIÓN EN 3 LÍNEAS].
+El objetivo es [QUÉ NECESITÁS QUE PASE] y el tono debe ser [FIRME PERO CORRECTO / CORDIAL / NEUTRAL].
+Máximo [120] palabras, con asunto y una sola llamada a la acción clara.
+No uses frases de relleno como "espero que te encuentres bien".</pre>
+    <div class="tip"><b>Tip:</b> pedile dos versiones con distinto nivel de firmeza y elegí una.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">02</span><span class="title">Responder a un cliente enojado</span></div>
+    <div class="when">Para reclamos, demoras o errores. Reconocer, explicar y resolver.</div>
+    <pre>Actuá como responsable de atención al cliente de [TIPO DE EMPRESA].
+Leé este mensaje de un cliente: "[MENSAJE COMPLETO]".
+Escribí una respuesta que: 1) reconozca el problema sin excusas, 2) explique brevemente qué pasó (motivo real: [MOTIVO]), 3) diga qué vamos a hacer y cuándo, 4) ofrezca una compensación razonable si corresponde.
+Tono humano y calmo, máximo 140 palabras. No prometas nada que no esté en el punto 3.</pre>
+    <div class="tip"><b>Tip:</b> si no hay compensación posible, aclaralo en el prompt para que no invente una.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">03</span><span class="title">Resumen de un hilo largo</span></div>
+    <div class="when">Cuando volvés de vacaciones o de una reunión y tenés 30 correos sobre el mismo tema.</div>
+    <pre>Te paso un hilo de correos. Resumilo para mí, que soy [TU PUESTO].
+Formato: 1) qué se decidió, 2) qué quedó pendiente y quién es responsable, 3) fechas mencionadas, 4) qué tengo que responder yo, 5) riesgo principal si no hago nada.
+No agregues información que no esté en los correos. Si algo es ambiguo, escribí "a confirmar".
+Hilo: """[PEGAR LOS CORREOS]"""</pre>
+    <div class="tip"><b>Tip:</b> funciona igual con hilos de WhatsApp exportados o mensajes de Slack.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">04</span><span class="title">Del correo al WhatsApp (y al revés)</span></div>
+    <div class="when">Para pasar un mensaje formal a algo corto y claro, o al revés.</div>
+    <pre>Convertí este texto en tres versiones: A) mensaje de WhatsApp de máximo 45 palabras para un cliente; B) el mismo mensaje para un compañero de trabajo; C) un correo formal con asunto.
+Texto original: "[TEXTO]".
+Mantené todos los datos importantes: fechas, montos y quién tiene que hacer qué.</pre>
+    <div class="tip"><b>Tip:</b> sirve para revisar el tono antes de mandar un mensaje apurado.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">05</span><span class="title">Pedir algo a tu jefe o a otra área</span></div>
+    <div class="when">Para pedir prioridad, recursos, una reunión o una firma, con buenos argumentos.</div>
+    <pre>Actuá como [TU PUESTO]. Tengo que pedirle a [DESTINATARIO] lo siguiente: [PEDIDO].
+Contexto: [POR QUÉ LO NECESITO, QUÉ PASA SI NO SE HACE, PLAZOS].
+Escribí un mensaje breve (máximo 120 palabras) que plantee el pedido en la primera línea, justifique con 1 o 2 razones concretas y proponga el siguiente paso.
+Opciones de asunto incluidas.</pre>
+    <div class="tip"><b>Tip:</b> agregá "¿qué respuesta negativa tengo más chances de recibir y cómo la anticipo?" como seguimiento.</div>
+  </div>
+</section>
+
+<!-- ÁREA B: REUNIONES -->
+<section class="page">
+  <span class="section-label">Área 2</span>
+  <h2>Reuniones y seguimiento</h2>
+
+  <div class="prompt"><div class="head"><span class="num">06</span><span class="title">Agenda que no aburre</span></div>
+    <div class="when">Para convocar una reunión con foco y tiempo real.</div>
+    <pre>Necesito convocar una reunión de [DURACIÓN] minutos con [PARTICIPANTES] sobre [TEMA].
+Armá una agenda con horarios: cada punto con objetivo, quién lo presenta y qué decisión o resultado se espera.
+Cerrá con un bloque final de [5] minutos para acuerdos y responsables.
+Si hay puntos que pueden resolverse por correo, sacalos y avisame.</pre>
+    <div class="tip"><b>Tip:</b> pedile también un mensaje de convocatoria de 80 palabras para el calendario.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">07</span><span class="title">Acta desde notas desordenadas</span></div>
+    <div class="when">Después de la reunión, con tus apuntes tomados a las apuradas.</div>
+    <pre>Actuá como secretario de actas. Te paso notas desordenadas de una reunión: """[NOTAS]""" (participantes: [NOMBRES]; tema: [TEMA]).
+Armá un acta de máximo una página con: asistentes, temas tratados en 1 línea cada uno, decisiones tomadas, tareas con responsable y fecha, y temas que quedaron abiertos.
+Usá solo lo que está en las notas. Si no hay fecha o responsable para una tarea, marcá [DEFINIR].</pre>
+    <div class="tip"><b>Tip:</b> revisá nombres antes de enviarla: es el error más común en las actas automáticas.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">08</span><span class="title">Preguntas para una reunión importante</span></div>
+    <div class="when">Antes de una reunión con un cliente, un proveedor o tu equipo.</div>
+    <pre>Voy a tener una reunión sobre [TEMA] con [PERSONAS O ROLES]. Mi objetivo es [OBJETIVO].
+Dame 10 preguntas que me conviene hacerme para llegar preparado: información que me falta, riesgos que debo verificar y preguntas incómodas pero necesarias.
+Separalas en "para preparar antes" y "para hacer en la reunión".</pre>
+    <div class="tip"><b>Tip:</b> usalo también para preparar una conversación difícil (despido, reclamo, negociación).</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">09</span><span class="title">Seguimiento con compromisos</span></div>
+    <div class="when">Para cerrar el círculo después de una reunión o un presupuesto enviado.</div>
+    <pre>Escribí un correo de seguimiento para [DESTINATARIO] después de nuestra reunión sobre [TEMA].
+Incluí: 1) agradecimiento breve; 2) los compromisos acordados con responsable y fecha ([COMPROMISOS]); 3) lo que necesito de su parte ([QUÉ NECESITÁS]); 4) fecha propuesta para el próximo paso ([FECHA]).
+Tono cordial y profesional, máximo 150 palabras. Asunto incluido.</pre>
+    <div class="tip"><b>Tip:</b> si no hubo acuerdos, cambiá el punto 2 por "próximo paso propuesto".</div>
+  </div>
+</section>
+
+<!-- ÁREA C: DOCUMENTOS -->
+<section class="page">
+  <span class="section-label">Área 3</span>
+  <h2>Informes, propuestas y documentos</h2>
+
+  <div class="prompt"><div class="head"><span class="num">10</span><span class="title">Informe semanal en 2 minutos</span></div>
+    <div class="when">Cuando tenés que reportar avances y no querés empezar de cero.</div>
+    <pre>Actuá como [TU PUESTO]. Armá mi informe semanal para [DESTINATARIO] con estos datos en bruto: """[LO QUE HICISTE, RESULTADOS, PROBLEMAS]""".
+Estructura: resumen ejecutivo de 3 líneas; logros con cifras; problemas y riesgo con acción prevista; próximos pasos de la semana que viene.
+Máximo 250 palabras. Tono sobrio. No inventes números.</pre>
+    <div class="tip"><b>Tip:</b> guardá la versión que te gustó como plantilla fija y reciclala cada viernes.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">11</span><span class="title">Propuesta comercial de una página</span></div>
+    <div class="when">Para responder un pedido de cotización o presentar un servicio.</div>
+    <pre>Escribí una propuesta de una página para [CLIENTE] sobre [PRODUCTO O SERVICIO].
+Datos: problema del cliente [DESCRIPCIÓN], solución [QUÉ OFRECÉS], entregables [LISTA], plazo [TIEMPO], precio [MONTO Y FORMA DE PAGO], qué incluye y qué no incluye.
+Estructura: título, el problema en 3 líneas, la solución, qué recibe el cliente, inversión, próximos pasos. Tono profesional y directo. Sin jerga.</pre>
+    <div class="tip"><b>Tip:</b> pedile al final "revisá la propuesta como si fueras el cliente y decime qué objeción pondrías".</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">12</span><span class="title">Explicar un documento difícil</span></div>
+    <div class="when">Contratos, pliegos, informes técnicos o normativa que tenés que entender rápido.</div>
+    <pre>Te paso un texto de [TIPO DE DOCUMENTO]. Explicámelo para alguien de [TU ÁREA] sin formación técnica.
+Formato: 1) de qué trata en 3 líneas; 2) las 5 ideas clave; 3) obligaciones o plazos que me afectan; 4) cláusulas o puntos que conviene revisar con un especialista; 5) tres preguntas para hacerle al autor del documento.
+Texto: """[DOCUMENTO]"""
+Aclaración: esta explicación es orientativa y no reemplaza asesoramiento profesional.</pre>
+    <div class="tip"><b>Tip:</b> pedile "no simplifiques los montos, fechas ni números" para no perder precisión.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">13</span><span class="title">Revisión de estilo antes de enviar</span></div>
+    <div class="when">Para pulir ortografía, claridad y tono de un texto propio.</div>
+    <pre>Revisá este texto y devolveme dos versiones: A) corregida solo en ortografía, puntuación y claridad; B) reescrita con estas reglas: frases cortas, voz activa, sin muletillas, mismo significado.
+Después de cada versión, hacé una lista de máximo 5 cambios importantes y por qué.
+No agregues datos ni cambies las cifras.
+Texto: """[TEXTO]"""</pre>
+    <div class="tip"><b>Tip:</b> pegá un ejemplo de tu forma de escribir si querés que el resultado suene a vos.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">14</span><span class="title">De texto largo a cuadro claro</span></div>
+    <div class="when">Para presentar información densa en una reunión o en un mail.</div>
+    <pre>Convertí este contenido en: 1) una tabla con columnas [COLUMNAS QUE NECESITÁS]; 2) cinco bullets ejecutivos de máximo 15 palabras; 3) un párrafo de cierre con la recomendación.
+Contenido: """[TEXTO]""".
+Si falta un dato para completar la tabla, escribí "sin dato".</pre>
+    <div class="tip"><b>Tip:</b> después podés pedir la tabla en formato CSV para pegarla en Excel.</div>
+  </div>
+</section>
+
+<!-- ÁREA D: EXCEL Y DATOS -->
+<section class="page">
+  <span class="section-label">Área 4</span>
+  <h2>Excel, planillas y datos</h2>
+
+  <div class="prompt"><div class="head"><span class="num">15</span><span class="title">La fórmula que no te sale</span></div>
+    <div class="when">Cuando necesitás una fórmula de Excel o Google Sheets y no recordás cómo hacerla.</div>
+    <pre>Necesito una fórmula de [EXCEL / GOOGLE SHEETS] para [QUÉ QUERÉS LOGRAR].
+Mis datos están así: columna A = [QUÉ CONTIENE], columna B = [QUÉ CONTIENE], filas desde [N] hasta [M].
+Dame: 1) la fórmula exacta para pegar en la celda [CELDA]; 2) una explicación en 2 líneas de cómo funciona; 3) cómo copiarla al resto de la columna; 4) un ejemplo con datos inventados.</pre>
+    <div class="tip"><b>Tip:</b> si te da error, pegale el mensaje y la fórmula: la corrige en segundos.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">16</span><span class="title">Diseñar una planilla desde cero</span></div>
+    <div class="when">Para controles de gastos, seguimiento de clientes, stock, tareas o ventas.</div>
+    <pre>Actuá como analista de operaciones. Necesito una planilla para [OBJETIVO: ej. seguimiento de presupuestos enviados].
+Diseñala: nombre de cada columna, tipo de dato, lista de opciones si corresponde, 2 o 3 fórmulas clave (ej. estado según fechas, total por mes) y reglas de validación para evitar errores de carga.
+Explicá cómo la usaría una persona sin conocimientos técnicos. Formato: tabla + pasos numerados.</pre>
+    <div class="tip"><b>Tip:</b> pedile una "versión mínima" con 6 columnas para empezar sin complicarte.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">17</span><span class="title">Analizar una tabla y sacar conclusiones</span></div>
+    <div class="when">Cuando tenés ventas, encuestas o resultados y querés leerlos rápido.</div>
+    <pre>Te paso una tabla con [DESCRIBIR QUÉ ES: ej. ventas por sucursal de los últimos 6 meses]. Primero explicá en 3 líneas cómo está organizada.
+Después dame: 1) los 5 hallazgos más importantes con sus cifras; 2) anomalías o caídas que conviene investigar; 3) dos gráficos que me recomendarías y por qué; 4) tres acciones concretas.
+No inventes datos que no estén en la tabla. Datos: """[PEGAR DATOS EN CSV O TABULADOS]"""</pre>
+    <div class="tip"><b>Tip:</b> para pegar datos desde Excel, copiá las celdas y pegalas directo: mantienen las tabulaciones.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">18</span><span class="title">Limpiar datos desordenados</span></div>
+    <div class="when">Listas con nombres mal escritos, fechas en distintos formatos o duplicados.</div>
+    <pre>Te paso una lista de [QUÉ SON LOS DATOS: ej. clientes] con errores de carga: """[LISTA]""".
+Tareas: 1) normalizá nombres y fechas a formato [FECHA: dd/mm/aaaa] y [MAYÚSCULAS O Título]; 2) detectá duplicados probables y marcalos; 3) devolvé todo como tabla lista para copiar a una planilla; 4) al final, una lista de cambios hechos y de casos dudosos que debo revisar yo.
+No elimines filas: marcá las dudosas con [REVISAR].</pre>
+    <div class="tip"><b>Tip:</b> trabajá con copias de tus archivos, nunca con el original.</div>
+  </div>
+</section>
+
+<!-- ÁREA E: PRESENTACIONES -->
+<section class="page">
+  <span class="section-label">Área 5</span>
+  <h2>Presentaciones</h2>
+
+  <div class="prompt"><div class="head"><span class="num">19</span><span class="title">La estructura antes de las diapositivas</span></div>
+    <div class="when">Antes de abrir PowerPoint o Canva.</div>
+    <pre>Necesito presentar [TEMA] a [AUDIENCIA] en [DURACIÓN] minutos. El objetivo es [QUÉ QUERÉS QUE HAGAN DESPUÉS: aprobar, comprar, entender].
+Armá una estructura de máximo 10 diapositivas: para cada una, título corto, idea central en una línea y qué mostrar (dato, gráfico, ejemplo o historia).
+Incluí una diapositiva de apertura con un gancho y una de cierre con el pedido concreto. Nada de índice al principio.</pre>
+    <div class="tip"><b>Tip:</b> pedile que recorte a 6 diapositivas si tenés poco tiempo: obliga a priorizar.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">20</span><span class="title">El texto de cada diapositiva</span></div>
+    <div class="when">Cuando ya sabés qué querés decir, pero las diapositivas te quedan sobrecargadas.</div>
+    <pre>Para esta diapositiva: [IDEA O CONTENIDO EN BRUTO], escribime: un título de máximo 7 palabras que resuma la idea (no de tema, sino de mensaje), hasta 3 bullets de máximo 12 palabras cada uno, y una nota del orador de 40 palabras.
+Tono [PROFESIONAL / CERCANO / COMERCIAL]. Evitá frases hechas como "en la actualidad" o "es importante destacar".</pre>
+    <div class="tip"><b>Tip:</b> si un bullet necesita más de 12 palabras, probablemente sea un dato para el anexo.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">21</span><span class="title">Guion para exponer sin leer</span></div>
+    <div class="when">Para hablar sobre las diapositivas sin leerlas textualmente.</div>
+    <pre>Te paso el contenido de mi presentación: """[CONTENIDO]""". Tengo [DURACIÓN] minutos.
+Escribí un guion hablado para cada diapositiva: una frase de transición desde la anterior, la idea principal en una oración y una frase de cierre que lleve a la siguiente.
+Estilo natural, como si lo dijera hablando. Al final: tres preguntas probables del público con una respuesta breve cada una.</pre>
+    <div class="tip"><b>Tip:</b> ensayá una vez con cronómetro y pedile que recorte el guion a tu tiempo real.</div>
+  </div>
+</section>
+
+<!-- ÁREA F: VENTAS -->
+<section class="page">
+  <span class="section-label">Área 6</span>
+  <h2>Ventas y clientes</h2>
+
+  <div class="prompt"><div class="head"><span class="num">22</span><span class="title">Tu propuesta de valor en 3 versiones</span></div>
+    <div class="when">Para la primera línea de un correo, una reunión o una bio de perfil.</div>
+    <pre>Mi producto/servicio es [QUÉ ES] y ayuda a [A QUIÉN] a [QUÉ RESULTADO CONCRETO]. Lo que me diferencia es [DIFERENCIALES].
+Escribí mi propuesta de valor en tres versiones: 1) una oración de 12 palabras; 2) un párrafo de 40 palabras; 3) un mensaje de presentación para LinkedIn de 60 palabras.
+Sin adjetivos vacíos como "líder" o "único". Enfocate en el problema del cliente y el resultado.</pre>
+    <div class="tip"><b>Tip:</b> pedile que critique la versión 1 y proponga cinco mejoras.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">23</span><span class="title">Respuestas a las objeciones de siempre</span></div>
+    <div class="when">Antes de una negociación, para ensayar.</div>
+    <pre>Vendo [PRODUCTO/SERVICIO] a [CLIENTE]. Precio: [PRECIO]. Las frases que más escucho son: "[OBJECIÓN 1]", "[OBJECIÓN 2]" y otras habituales.
+Para cada una: escribí qué hay detrás de la objeción (duda real), una respuesta breve y honesta de 3 líneas, y una pregunta para seguir la conversación. Evitá técnicas de presión.</pre>
+    <div class="tip"><b>Tip:</b> agregá tus propias objeciones reales; las respuestas mejoran cuanto más específicas son.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">24</span><span class="title">Guion de llamada de ventas en 15 minutos</span></div>
+    <div class="when">Para ordenar una llamada con un cliente nuevo o un presupuesto.</div>
+    <pre>Armá un guion para una llamada de 15 minutos sobre [PRODUCTO/SERVICIO] con un cliente que llegó por [CANAL] y busca [PROBLEMA].
+Bloques con minutos: apertura, preguntas para entender el problema, cómo presento la solución sin explicar de más, precio y manejo de "es caro", cierre con próximo paso concreto.
+Incluí 5 preguntas abiertas y una regla: en los primeros 5 minutos hablo menos del 40% del tiempo.</pre>
+    <div class="tip"><b>Tip:</b> grabá una llamada (con permiso) y pedile que te marque qué mejorar en tu guion.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">25</span><span class="title">Reactivar un presupuesto que no responde</span></div>
+    <div class="when">Un cliente pidió una cotización y no contestó. Para insistir sin molestar.</div>
+    <pre>Le envié una propuesta a [CLIENTE] hace [DÍAS] días por [SERVICIO] y no respondió. Datos clave: [PRECIO, PLAZO, CONTEXTO].
+Escribime tres mensajes breves (uno para cada 3 o 4 días): el primero agrega valor (dato o idea útil), el segundo pregunta si es momento de hablar o de pausar, el tercero cierra cortésmente dejando la puerta abierta.
+Tono cordial, sin culpar al cliente, máximo 70 palabras cada uno.</pre>
+    <div class="tip"><b>Tip:</b> el primer mensaje funciona mejor si le agregás un dato nuevo sobre su negocio.</div>
+  </div>
+</section>
+
+<!-- ÁREA G: ATENCIÓN -->
+<section class="page">
+  <span class="section-label">Área 7</span>
+  <h2>Atención al cliente</h2>
+
+  <div class="prompt"><div class="head"><span class="num">26</span><span class="title">Reclamo con empatía y solución</span></div>
+    <div class="when">Para reclamos repetidos o delicados: lo importante es escuchar, resolver y dejar registro.</div>
+    <pre>Actuá como agente de atención al cliente de [EMPRESA]. El cliente escribe: "[MENSAJE]".
+Datos reales: [QUÉ PASÓ, QUÉ PODEMOS HACER, PLAZOS].
+Redactá una respuesta que: 1) muestre que entendió el problema en una línea; 2) explique sin tecnicismos; 3) ofrezca una solución concreta con plazo; 4) cierre con una pregunta que confirme conformidad.
+Máximo 130 palabras, español neutro, sin culpar al cliente ni a otras áreas.</pre>
+    <div class="tip"><b>Tip:</b> si el tono del cliente fue muy agresivo, pedile "tono sereno y límites claros".</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">27</span><span class="title">De respuestas sueltas a macros</span></div>
+    <div class="when">Para estandarizar respuestas y responder más rápido.</div>
+    <pre>Te paso 10 respuestas que escribí a mano: """[RESPUESTAS]""".
+Convertí cada una en una plantilla reutilizable con marcadores entre corchetes ([NOMBRE], [PEDIDO], [FECHA]) y un código de nombre (ej. DEMORA-01).
+Devolvé todo en una tabla: código, cuándo usarla, plantilla. Después marcá cuáles se pueden unir en una sola.</pre>
+    <div class="tip"><b>Tip:</b> guardá la tabla en el sistema de la empresa si existe; no en un archivo personal.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">28</span><span class="title">Preguntas frecuentes a partir de casos reales</span></div>
+    <div class="when">Para armar o actualizar la sección de ayuda del sitio o del chatbot.</div>
+    <pre>Te paso 20 consultas reales de clientes (sin datos personales): """[CONSULTAS]""".
+Agrupalas por tema, identificá las 8 preguntas más frecuentes y escribí para cada una: pregunta redactada como la haría un cliente, respuesta clara de máximo 80 palabras y una línea de derivación si necesita atención humana.</pre>
+    <div class="tip"><b>Tip:</b> nunca pegues datos personales: borrá nombres, CUIT, teléfonos y direcciones antes.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">29</span><span class="title">Decir que no (o "no se puede")</span></div>
+    <div class="when">Cuando el cliente pide algo fuera de lo posible, lo permitido o lo razonable.</div>
+    <pre>Un cliente me pide: "[PEDIDO]". No puedo hacerlo porque [MOTIVO REAL]. Lo que sí puedo ofrecer es [ALTERNATIVA] (si existe).
+Escribí una respuesta de máximo 100 palabras que diga que no con claridad, explique el motivo en una línea y ofrezca la alternativa sin disculpas excesivas.
+Tono: amable, directo, sin dar lugar a insistir.</pre>
+    <div class="tip"><b>Tip:</b> pedile una versión aún más corta: muchas veces lo mejor es la más breve.</div>
+  </div>
+</section>
+
+<!-- ÁREA H: RRHH -->
+<section class="page">
+  <span class="section-label">Área 8</span>
+  <h2>Equipo, selección y liderazgo</h2>
+
+  <div class="prompt"><div class="head"><span class="num">30</span><span class="title">Descripción del puesto que atrae</span></div>
+    <div class="when">Para publicar una búsqueda laboral.</div>
+    <pre>Actuá como especialista en selección. Escribí una descripción para el puesto de [PUESTO] en una empresa [RUBRO Y TAMAÑO], modalidad [PRESENCIAL/HÍBRIDO/REMOTO], ubicación [CIUDAD].
+Incluí: de qué se trata el rol en 2 líneas, tareas principales (5), requisitos indispensables (separados de los deseables), qué ofrece la empresa y cómo postularse.
+Lenguaje inclusivo sin perder claridad. Evitá listas eternas de requisitos y frases como "joven dinámico".</pre>
+    <div class="tip"><b>Tip:</b> pedile al final "¿qué requisitos son innecesarios y harían perder buenos candidatos?".</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">31</span><span class="title">Preguntas de entrevista por competencias</span></div>
+    <div class="when">Para entrevistar mejor y comparar candidatos con el mismo criterio.</div>
+    <pre>Voy a entrevistar para el puesto de [PUESTO]. Las competencias clave son [ej. trabajo en equipo, resolución de problemas, autonomía].
+Armá: 6 preguntas de entrevista con situación real (método STAR), qué debería escuchar en una buena respuesta y qué señales son de alerta. Sumá una guía simple de puntuación de 1 a 5 por competencia.
+Evitá preguntas personales o discriminatorias.</pre>
+    <div class="tip"><b>Tip:</b> usá la misma guía para todos los candidatos y anotá la puntuación al terminar cada entrevista.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">32</span><span class="title">Feedback constructivo a un colaborador</span></div>
+    <div class="when">Cuando una persona del equipo necesita corregir algo y no sabés cómo empezar.</div>
+    <pre>Actuá como [TU ROL DE LÍDER]. Tengo que dar feedback a [NOMBRE/ROL] sobre: [HECHO CONCRETO Y REPETIDO, SIN ETIQUETAS].
+Escribí un guion breve para una conversación de 10 minutos: 1) abrir con el objetivo común; 2) describir el hecho con un ejemplo concreto y su impacto; 3) preguntar su visión; 4) acordar una acción concreta y una fecha de revisión; 5) cerrar con confianza.
+Tono respetuoso y directo. Nada de "siempre" o "nunca".</pre>
+    <div class="tip"><b>Tip:</b> reemplazá los dominios y nombres por roles si preferís mantener la confidencialidad.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">33</span><span class="title">Plan de los primeros 30 días de un nuevo integrante</span></div>
+    <div class="when">Para que una persona nueva arranque con rumbo, sin depender de tu memoria.</div>
+    <pre>Armá un plan de incorporación de 30 días para el puesto de [PUESTO] en [TIPO DE EMPRESA].
+Dividilo en semana 1 (aprender), semanas 2 a 3 (acompañar), semana 4 (hacer solo con revisión). Para cada semana: objetivos, qué tiene que leer o practicar, con quién debe reunirse y cómo medir el avance.
+Formato tabla. Incluí una lista de preguntas que debería poder responder al día 30.</pre>
+    <div class="tip"><b>Tip:</b> pedile también un mensaje de bienvenida para el primer día.</div>
+  </div>
+</section>
+
+<!-- ÁREA I: MARKETING -->
+<section class="page">
+  <span class="section-label">Área 9</span>
+  <h2>Marketing y redes</h2>
+
+  <div class="prompt"><div class="head"><span class="num">34</span><span class="title">Calendario de contenidos de 30 días</span></div>
+    <div class="when">Para un emprendimiento, un negocio o una marca personal.</div>
+    <pre>Mi negocio es [NEGOCIO], vende [QUÉ] a [PÚBLICO] en [CIUDAD/PAÍS]. Canales: [INSTAGRAM / TIKTOK / LINKEDIN / NEWSLETTER].
+Armá un calendario de 30 días con 3 publicaciones por semana: para cada una, día, formato (reel, carrusel, historia, post), tema, ángulo y llamada a la acción. Mezclá educación (50%), prueba social o casos (20%), detrás de escena (20%) y venta directa (10%).
+Empezá por los temas que más dudas genera mi público cuando compra.</pre>
+    <div class="tip"><b>Tip:</b> pedile que te marque los 5 contenidos más fáciles de grabar con celular.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">35</span><span class="title">10 ganchos que frenan el scroll</span></div>
+    <div class="when">Para empezar Reels, TikToks u videos cortos.</div>
+    <pre>Tema del video: [TEMA]. Público: [QUIÉN]. Objetivo: [QUE ME SIGAN / QUE COMPREN / QUE APRENDAN].
+Escribí 10 frases de apertura de máximo 12 palabras cada una, para decir en los primeros 3 segundos. Usá estilos variados: error común, pregunta, dato sorprendente, "nadie te dice esto", antes y después, advertencia.
+Evitá clickbait falso: el video tiene que cumplir lo que promete el gancho.</pre>
+    <div class="tip"><b>Tip:</b> probá tres ganchos distintos con el mismo video y mirá cuál retiene más.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">36</span><span class="title">Guion de un video corto de 30 segundos</span></div>
+    <div class="when">Para un Reel, TikTok o short con un solo mensaje.</div>
+    <pre>Escribí el guion de un video de 30 segundos sobre [TEMA] para [PÚBLICO].
+Formato: tabla con columnas "Segundo", "Qué se ve", "Qué se dice" (texto exacto a decir), "Texto en pantalla". Gancho en los primeros 3 segundos, una sola idea, cierre con una acción concreta.
+Lenguaje hablado, frases cortas, sin tecnicismos. Que se pueda grabar con celular en una sola toma o con texto en pantalla.</pre>
+    <div class="tip"><b>Tip:</b> pedile también una versión de 15 segundos para probar como anuncio.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">37</span><span class="title">Post con historia para redes profesionales</span></div>
+    <div class="when">Para LinkedIn o Instagram, cuando querés contar algo y que deje una enseñanza.</div>
+    <pre>Escribí un post para [LINKEDIN / INSTAGRAM] sobre [UNA EXPERIENCIA O APRENDIZAJE REAL: CONTALA EN 4 LÍNEAS].
+Estructura: primera línea que obliga a leer más (sin clickbait), contexto breve, qué pasó, qué aprendí, una pregunta final para los comentarios.
+Máximo 200 palabras, párrafos de 2 líneas, tono humano sin sonar a manual de autoayuda. Sumá 3 hashtags relevantes.</pre>
+    <div class="tip"><b>Tip:</b> pedile una versión más personal y otra más institucional, y mezclá.</div>
+  </div>
+</section>
+
+<!-- ÁREA J: ORGANIZACIÓN -->
+<section class="page">
+  <span class="section-label">Área 10</span>
+  <h2>Organización y productividad</h2>
+
+  <div class="prompt"><div class="head"><span class="num">38</span><span class="title">Tu semana ordenada a partir del caos</span></div>
+    <div class="when">Cuando tenés 20 pendientes anotados y no sabés por dónde arrancar.</div>
+    <pre>Actuá como [TU PUESTO] con buen criterio de priorización. Estas son mis tareas pendientes: """[LISTA]""". Tengo [HORAS DISPONIBLES] disponibles en la semana y [REUNIONES FIJAS].
+Armá un plan semanal por día: cada día con 1 prioridad principal, 2 secundarias y tareas rápidas. Marcá lo que conviene delegar, lo que se puede posponer y lo que no lleva más de 10 minutos.
+Explicá en 2 líneas el criterio de prioridad que usaste.</pre>
+    <div class="tip"><b>Tip:</b> pedile que te diga qué tarea eliminaría directo sin que nadie lo note.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">39</span><span class="title">Desglosar un proyecto grande</span></div>
+    <div class="when">Para un lanzamiento, una migración, un evento o un informe extenso.</div>
+    <pre>Necesito ejecutar este proyecto: [DESCRIPCIÓN Y OBJETIVO]. Plazo final: [FECHA]. Personas involucradas: [QUIÉNES].
+Dividilo en fases con entregables concretos y fechas hacia atrás desde el plazo final. Para cada tarea: responsable sugerido, duración estimada y dependencia previa.
+Marcá las 3 tareas críticas donde conviene no atrasarse y el mayor riesgo del plan. Formato: tabla.</pre>
+    <div class="tip"><b>Tip:</b> usalo como seguimiento: pedile "actualizá la tabla con estos avances: [AVANCES]".</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">40</span><span class="title">Qué conviene delegar</span></div>
+    <div class="when">Para jefes o dueños que hacen demasiado ellos mismos.</div>
+    <pre>Te paso mi lista de tareas semanales: """[LISTA]""". Mi equipo es [QUIÉNES Y QUÉ SABEN HACER]. Mi costo horario aproximado es [VALOR].
+Separalas en: a) solo yo puedo hacerlas, b) se delegan con instrucciones claras, c) se automatizan o eliminan.
+Para las de (b), escribí las instrucciones que tendría que pasarle a la persona, con resultado esperado, plazo y criterio de "listo".</pre>
+    <div class="tip"><b>Tip:</b> las instrucciones que salen de acá sirven también como prompt para capacitar a la persona.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">41</span><span class="title">Pensar una decisión conmigo</span></div>
+    <div class="when">Para decisiones importantes: cambiar de trabajo, aceptar un proyecto, contratar a alguien.</div>
+    <pre>Ayudame a pensar una decisión: [DECISIÓN]. Contexto: [SITUACIÓN, PLAZOS, RECURSOS, LO QUE ME PREOCUPA].
+No me digas qué hacer. Hacé esto: 1) reformulá la decisión en una pregunta; 2) listá mis opciones reales (incluida "no hacer nada todavía"); 3) para cada una, pros, contras y el peor caso aceptable; 4) 5 preguntas que debería responder antes de decidir; 5) qué información me falta.
+Cuando termines, preguntame si quiero que te cuente mi inclinación para criticarla.</pre>
+    <div class="tip"><b>Tip:</b> después del punto 5, pedile "asumí que la IA no siempre tiene razón en lo que dice".</div>
+  </div>
+</section>
+
+<!-- ÁREA K: ANÁLISIS Y DECISIONES -->
+<section class="page">
+  <span class="section-label">Área 11</span>
+  <h2>Análisis, riesgos y comunicación</h2>
+
+  <div class="prompt"><div class="head"><span class="num">42</span><span class="title">Comparar presupuestos o proveedores</span></div>
+    <div class="when">Cuando llegan varias propuestas y no sabés cuál conviene.</div>
+    <pre>Te paso [3] presupuestos para [BIEN O SERVICIO]. Mis prioridades son [PRIORIDADES EN ORDEN]. Presupuesto máximo: [MONTO].
+Armá una tabla comparativa con: precio total, qué incluye, qué no incluye, plazos, condiciones de pago y riesgo. Después dame una recomendación justificada en 5 líneas y qué 3 preguntas hacerle al proveedor recomendado.
+Datos: """[PRESUPUESTOS]""". Si un dato no está, escribí "no informa".</pre>
+    <div class="tip"><b>Tip:</b> verificá los números antes de decidir: la IA puede saltear un ítem oculto.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">43</span><span class="title">Pre-mortem: qué puede salir mal</span></div>
+    <div class="when">Antes de lanzar un proyecto, para anticipar problemas.</div>
+    <pre>Este es mi plan: """[PLAN]""". Imaginate que pasaron 3 meses y el proyecto fracasó.
+Escribí las 8 causas más probables del fracaso, ordenadas por probabilidad e impacto. Para las 4 más importantes, dame una acción preventiva concreta y quién debe revisarla.
+Sé directo y específico: nombres, números y fechas, no generalidades como "mala comunicación".</pre>
+    <div class="tip"><b>Tip:</b> pedile también las 3 señales tempranas que indicarían que el plan se está torciendo.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">44</span><span class="title">Explicar números a personas que no son del área</span></div>
+    <div class="when">Para llevar un resultado financiero o técnico a una reunión con dirección o clientes.</div>
+    <pre>Actuá como analista que sabe comunicar. Te paso estos números: [RESULTADOS O TABLA]. La audiencia es [QUIÉNES Y QUÉ SABEN].
+Explicame qué significan en: 1) tres titulares de una línea; 2) las dos cifras que importan y por qué; 3) una analogía simple; 4) qué se decide con esta información.
+No uses siglas sin explicarlas. No afirmes causas que no estén en los datos.</pre>
+    <div class="tip"><b>Tip:</b> si vas a mostrarlo, pedí también "un gráfico simple con los datos clave".</div>
+  </div>
+</section>
+
+<!-- ÁREA L: META-PROMPTS -->
+<section class="page">
+  <span class="section-label">Área 12</span>
+  <h2>Los comodines: retoques y meta-prompts</h2>
+  <p>Estos tres textos se agregan al final de cualquier prompt o respuesta anterior. Sirven para casi todo.</p>
+
+  <div class="prompt"><div class="head"><span class="num">45</span><span class="title">Que te haga preguntas antes de empezar</span></div>
+    <div class="when">Cuando la tarea es importante o tenés datos incompletos.</div>
+    <pre>Antes de empezar, preguntame lo que te falte saber para darme un resultado útil. Hacé como máximo 3 preguntas, una por una, y esperá mi respuesta.
+No avances hasta tener las respuestas. Si después de mis respuestas sigue faltando algo, asumí lo razonable y decímelo al principio de tu respuesta.</pre>
+    <div class="tip"><b>Tip:</b> contestá con datos concretos; cada respuesta mejora el resultado final.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">46</span><span class="title">Autocrítica: mejorá tu propia respuesta</span></div>
+    <div class="when">Cuando la respuesta te sirve, pero querés que sea mejor.</div>
+    <pre>Revisá tu respuesta anterior como si fueras un crítico exigente. 1) Marcá las 3 debilidades más importantes (claridad, precisión, utilidad práctica). 2) Escribí la versión mejorada. 3) Hacé una lista de los cambios que hiciste. No agregues datos nuevos que no estén en la conversación.</pre>
+    <div class="tip"><b>Tip:</b> repetilo una vez más solo si el cambio fue grande; con una pasada suele alcanzar.</div>
+  </div>
+
+  <div class="prompt"><div class="head"><span class="num">47</span><span class="title">Cambiar el tono y el largo en un paso</span></div>
+    <div class="when">Para adaptar un mismo texto a diferentes destinatarios.</div>
+    <pre>Tomá tu última respuesta y entregame estas variantes: 1) la mitad de larga sin perder datos; 2) en un tono más cordial y cercano; 3) en un tono muy formal; 4) con un párrafo introductorio de una línea; 5) con el mensaje principal como primera oración. Mantené todas las cifras y nombres iguales.</pre>
+    <div class="tip"><b>Tip:</b> elegí la que más te represente y guardala como ejemplo para futuros prompts.</div>
+  </div>
+
+  <div class="callout navy">
+    <p><b>Tu turno:</b> elegí tres prompts de esta guía, pegados en un documento con tus datos fijos y guardalos con un título. En dos días los vas a estar usando sin volver a leer esta guía.</p>
+  </div>
+</section>
+
+<!-- CAPÍTULO SEGURIDAD -->
+<section class="page">
+  <span class="section-label">Parte 3 · Seguridad y rutina</span>
+  <h2>Seguridad y privacidad: qué nunca conviene pegar</h2>
+  <p>Usar IA en el trabajo es muy útil, pero hay que cuidar la información. Antes de pegar un texto en una herramienta, preguntate si tu jefe o el área de sistemas estarían de acuerdo con que ese contenido salga de los sistemas de la empresa.</p>
+
+  <table>
+    <tr><th>Situación</th><th>Qué hacer</th></tr>
+    <tr><td>Datos personales de clientes o empleados (documentos, direcciones, teléfonos, salud, sueldos)</td><td>Reemplazalos por marcadores: [CLIENTE A], [DNI], [MONTO]. Usá datos inventados si necesitás probar.</td></tr>
+    <tr><td>Contratos, estrategias, información confidencial de la empresa</td><td>Usá solo herramientas aprobadas por tu empresa. Si no hay, describí el caso de forma abstracta.</td></tr>
+    <tr><td>Contraseñas, códigos de acceso, claves de tarjetas</td><td>Nunca. Ni en el chat, ni "para que lo pruebes".</td></tr>
+    <tr><td>Datos que salen de la empresa hacia una herramienta pública</td><td>Consultan antes con el área de sistemas o tu jefe.</td></tr>
+    <tr><td>Respuestas con citas legales, médicas o contables</td><td>Tratalas como orientación. Pedí validación de un profesional antes de usarlas.</td></tr>
+  </table>
+
+  <h3>Tres hábitos que te cubren</h3>
+  <ul>
+    <li><b>Anonimizá siempre.</b> Borrá nombres reales, CUIT, correos y teléfonos antes de pegar. El prompt funciona igual.</li>
+    <li><b>Verificá los datos.</b> Números, fechas, normas y nombres propios pueden estar equivocados. Pedí "marcá con [DUDOSO] lo que no puedas verificar" y revisá.</li>
+    <li><b>Firmá vos.</b> Si el resultado lleva tu nombre o el de tu empresa, la decisión final es tuya, no de la IA.</li>
+  </ul>
+
+  <div class="callout coral">
+    <p><b>Una regla simple:</b> si te daría vergüenza que ese texto aparezca publicado o reenviado, no lo pegues. Describí la situación sin los datos sensibles.</p>
+  </div>
+</section>
+
+<!-- CAPÍTULO PLAN 7 DÍAS -->
+<section class="page">
+  <span class="section-label">Parte 3 · Seguridad y rutina</span>
+  <h2>Plan de 7 días para incorporarlo a tu trabajo</h2>
+  <p>No intentes usar los 47 prompts de una vez. Con este plan, en una semana tenés tu propia caja de herramientas.</p>
+
+  <table>
+    <tr><th style="width:16%">Día</th><th style="width:34%">Tarea</th><th>Tiempo</th></tr>
+    <tr><td><b>1</b></td><td>Elegí las 2 tareas que más repetís en la semana (correos, actas, informes). Buscá los prompts que correspondan.</td><td>15 min</td></tr>
+    <tr><td><b>2</b></td><td>Armá tu primera ficha con un prompt adaptado a tu trabajo. Probá con un caso real.</td><td>20 min</td></tr>
+    <tr><td><b>3</b></td><td>Usá el prompt en una tarea real del día. Anotá qué corregiste y guardá la versión final.</td><td>10 min</td></tr>
+    <tr><td><b>4</b></td><td>Armá dos fichas más: una de reuniones o actas y una de redacción o análisis.</td><td>25 min</td></tr>
+    <tr><td><b>5</b></td><td>Probá un prompt de otra área que no conozcas (ventas, atención al cliente, organización).</td><td>15 min</td></tr>
+    <tr><td><b>6</b></td><td>Repasá la parte de seguridad: revisá tus fichas y borrá cualquier dato sensible.</td><td>10 min</td></tr>
+    <tr><td><b>7</b></td><td>Elegí tus 5 fichas definitivas y compartilas con un compañero que pueda usarlas.</td><td>15 min</td></tr>
+  </table>
+
+  <h3>Cómo medir si sirve</h3>
+  <p>Anotá antes y después: cuánto tardabas en esa tarea y cuántas veces la IA te ahorró una reescritura. Si en dos semanas una ficha no te ahorró nada, cambiala o descartala. La utilidad se mide en tu trabajo concreto, no en la cantidad de prompts.</p>
+
+  <div class="callout">
+    <p><b>Recordatorio:</b> las herramientas de IA cambian sus versiones y funciones. Los prompts funcionan igual. La fórmula —rol, contexto, tarea, formato, límites y ejemplo— es lo que tenés que recordar.</p>
+  </div>
+
+  <h3>Sobre esta guía</h3>
+  <p class="small">Esta guía es material educativo e independiente. No está afiliada a ninguna empresa de tecnología y no garantiza resultados laborales específicos. Los nombres de herramientas mencionados son ejemplos. © 2026. Todos los derechos reservados. Prohibida su reventa o distribución sin autorización del autor.</p>
+</section>
+
+<!-- CIERRE -->
+<section class="page end">
+  <div class="kicker" style="color:var(--coral);font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:10pt">Fin de la guía</div>
+  <h2>Ahora elegí uno.<br>Empezá hoy.</h2>
+  <p class="lead" style="max-width:130mm;margin:4mm auto">Elegí un solo prompt, el de las tareas que más repetís. Pegalo en tu asistente, completá los corchetes y usalo en la próxima tarea real. El resto sale solo.</p>
+  <div style="width:40mm;height:1.2mm;background:var(--coral);border-radius:2mm;margin:10mm auto"></div>
+  <p class="small">IA en tu trabajo, sin vueltas · Guía práctica · Edición 2026</p>
+</section>
+
+</body>
+</html>
