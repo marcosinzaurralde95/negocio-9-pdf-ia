@@ -1,6 +1,6 @@
 # Negocio 9: PDFs hechos con IA — Kit de lanzamiento
 
-Este es tu kit para lanzar el producto digital que elegiste: **"IA en tu trabajo, sin vueltas"**, una guía práctica en PDF con 47 prompts para usar en el trabajo. Mercado: Argentina y LatAm, en español. Cobro: Kiwify o Hotmart. Presupuesto inicial: $0 en anuncios, solo contenido orgánico.
+Este es tu kit para lanzar el producto digital que elegiste: **"IA en tu trabajo, sin vueltas"**, una guía práctica en PDF con 47 prompts para usar en el trabajo. Mercado: hispano completo (LatAm + España), en español neutro. Cobro: Hotmart (recomendado) o Mercado Pago. Presupuesto inicial: $0 en anuncios, solo contenido orgánico.
 
 ## Mapa de archivos
 
